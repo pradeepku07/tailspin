@@ -18,10 +18,14 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { id } = Astro.params;
-const game = await getGameById(getDatabase(), Number(id));
+const gameId = Number(id);
+const game =
+    Number.isSafeInteger(gameId) && gameId > 0
+        ? await getGameById(getDatabase(), gameId)
+        : null;
 
 if (!game) {
-    return Astro.redirect('/404');
+    throw new Error(`Game with id "${id}" was not found while prerendering its static page.`);
 }
 ---
 

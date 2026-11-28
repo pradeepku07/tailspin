@@ -56,6 +56,17 @@ describe('parseGamesCsv', () => {
         const rows = parseGamesCsv('Title,Category,Publisher,Description\n,,,');
         expect(rows).toHaveLength(0);
     });
+
+    it('defaults missing columns to empty strings', () => {
+        expect(parseGamesCsv('Title\n"Game A"')).toEqual([
+            {
+                title: 'Game A',
+                category: '',
+                publisher: '',
+                description: '',
+            },
+        ]);
+    });
 });
 
 describe('description helpers', () => {
