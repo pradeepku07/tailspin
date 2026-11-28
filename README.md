@@ -20,7 +20,7 @@ The workflow only runs on repositories created from the template (the `if: ${{ !
 
 ## Getting started
 
-Install dependencies once with Node.js 22.13 or later:
+Install dependencies once with Node.js 22.23.4 or later:
 
 ```bash
 npm ci

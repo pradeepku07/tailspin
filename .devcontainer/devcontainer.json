@@ -2,7 +2,7 @@
 // README at: https://github.com/devcontainers/templates/tree/main/src/typescript-node
 {
 	"name": "Tailspin Toys (Astro + Drizzle + Node SQLite)",
-	"image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+	"image": "mcr.microsoft.com/devcontainers/typescript-node:1-24-bookworm",
 	"features": {
 		"ghcr.io/schlich/devcontainer-features/playwright:0": {},
 		"ghcr.io/devcontainers/features/github-cli:1": {}

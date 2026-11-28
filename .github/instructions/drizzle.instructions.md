@@ -65,7 +65,7 @@ Unit-test transforms directly and helpers against `createTestDatabase()`. See [`
 
 ## Node.js requirement
 
-Node.js 22.13 or later is required because the data layer uses the built-in `node:sqlite` module without an experimental flag. Do not introduce third-party SQLite drivers that ship platform-specific binaries.
+Node.js 22.23.4 or later is required by Astro; the data layer uses the built-in `node:sqlite` module without an experimental flag. Do not introduce third-party SQLite drivers that ship platform-specific binaries.
 
 ## Type checking
 
