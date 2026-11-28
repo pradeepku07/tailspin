@@ -133,4 +133,12 @@ test.describe('Game Listing and Navigation', () => {
       await expect(page.getByTestId('not-found-home-link')).toBeVisible();
     });
   });
+
+  test('should return a 404 page for a non-numeric game id', async ({ page }) => {
+    const response = await page.goto('/game/not-a-number');
+
+    expect(response?.status()).toBe(404);
+    await expect(page).toHaveTitle(/Page Not Found - Tailspin Toys/);
+    await expect(page.getByTestId('not-found')).toBeVisible();
+  });
 });

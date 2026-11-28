@@ -19,6 +19,12 @@ describe('formatStarRating', () => {
         expect(formatStarRating(null)).toBe('Not yet rated');
     });
 
+    it('returns a not-rated message for non-finite ratings', () => {
+        for (const rating of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+            expect(formatStarRating(rating)).toBe('Not yet rated');
+        }
+    });
+
     it('renders only full and empty stars for whole numbers', () => {
         expect(formatStarRating(0)).toBe('☆☆☆☆☆');
         expect(formatStarRating(3)).toBe('★★★☆☆');
