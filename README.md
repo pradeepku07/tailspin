@@ -42,6 +42,10 @@ npm run build      # prebuild migrates + seeds, then builds the static site
 npm run preview
 ```
 
+## Game leaderboard
+
+Open `/leaderboard` to compare games by their catalog star ratings. The leaderboard supports genre filtering, shares ranks for tied ratings, and lists unrated games last without assigning them a rank. These catalog ratings are not gameplay scores or live backing activity.
+
 ## Database
 
 The SQLite database is built from `db/games.csv` — there is no live data to migrate.

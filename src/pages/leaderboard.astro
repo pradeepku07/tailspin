@@ -1,0 +1,131 @@
+---
+import Layout from '../layouts/Layout.astro';
+import StarRating from '../components/StarRating.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { getDatabase } from '../lib/db';
+import { getAllGames } from '../lib/games';
+import { rankGames } from '../lib/leaderboard';
+
+export const prerender = true;
+
+const games = await getAllGames(getDatabase());
+const rankedGames = rankGames(games);
+const categories = [...new Set(games.flatMap((game) => game.category ? [game.category.name] : []))].sort();
+---
+
+<Layout title="Game Leaderboard - Tailspin Toys">
+  <div class="py-8">
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-slate-100 mb-3">Game Leaderboard</h1>
+      <p class="text-slate-300 max-w-3xl">
+        Compare games by their catalog star ratings. These ratings are not gameplay scores or a measure of live backing activity.
+      </p>
+    </div>
+
+    {games.length === 0 ? (
+      <EmptyState text="No games available to rank yet." />
+    ) : (
+      <>
+        <div class="mb-6">
+          <label for="genre-filter" class="block text-sm font-medium text-slate-200 mb-2">Filter by genre</label>
+          <select
+            id="genre-filter"
+            class="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-slate-100 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            data-testid="genre-filter"
+          >
+            <option value="all">All genres</option>
+            {categories.map((category) => <option value={category}>{category}</option>)}
+          </select>
+        </div>
+
+        <p class="sr-only" role="status" aria-live="polite" data-testid="leaderboard-count">
+          Showing {rankedGames.length} games
+        </p>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-700 bg-slate-800/60">
+          <table class="w-full text-left">
+            <caption class="sr-only">Games ranked by their catalog star rating</caption>
+            <thead class="border-b border-slate-700 text-sm text-slate-300">
+              <tr>
+                <th scope="col" class="px-4 py-3">Rank</th>
+                <th scope="col" class="px-4 py-3">Game</th>
+                <th scope="col" class="px-4 py-3">Genre</th>
+                <th scope="col" class="px-4 py-3">Rating</th>
+              </tr>
+            </thead>
+            <tbody data-testid="leaderboard-rows">
+              {rankedGames.map(({ game, rank }) => (
+                <tr
+                  class="border-b border-slate-700/70 last:border-0"
+                  data-testid="leaderboard-row"
+                  data-category={game.category?.name ?? ''}
+                  data-rating={game.starRating ?? ''}
+                >
+                  <td class="px-4 py-3 text-slate-300" data-testid="leaderboard-rank">{rank ?? '—'}</td>
+                  <td class="px-4 py-3">
+                    <a
+                      href={`/game/${game.id}`}
+                      class="font-medium text-blue-400 hover:text-blue-300 hover:underline"
+                      data-testid="leaderboard-game-link"
+                    >
+                      {game.title}
+                    </a>
+                  </td>
+                  <td class="px-4 py-3 text-slate-300">{game.category?.name ?? 'Uncategorized'}</td>
+                  <td class="px-4 py-3">
+                    {game.starRating === null ? (
+                      <span class="text-slate-400">Unrated</span>
+                    ) : (
+                      <StarRating rating={game.starRating} />
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
+  </div>
+</Layout>
+
+<script>
+  const genreFilter = document.querySelector<HTMLSelectElement>('[data-testid="genre-filter"]');
+  const leaderboardRows = Array.from(document.querySelectorAll<HTMLTableRowElement>('[data-testid="leaderboard-row"]'));
+  const leaderboardCount = document.querySelector<HTMLElement>('[data-testid="leaderboard-count"]');
+
+  genreFilter?.addEventListener('change', () => {
+    const selectedGenre = genreFilter.value;
+    const visibleRows = leaderboardRows.filter((row) => {
+      const isVisible = selectedGenre === 'all' || row.dataset.category === selectedGenre;
+      row.hidden = !isVisible;
+      return isVisible;
+    });
+
+    let ratedIndex = 0;
+    let previousRating: number | null = null;
+    let previousRank = 0;
+
+    for (const row of visibleRows) {
+      const rankCell = row.querySelector<HTMLElement>('[data-testid="leaderboard-rank"]');
+      const ratingValue = row.dataset.rating;
+      if (!rankCell) continue;
+
+      if (ratingValue === undefined || ratingValue === '') {
+        rankCell.textContent = '—';
+        continue;
+      }
+
+      const rating = Number(ratingValue);
+      ratedIndex += 1;
+      const rank = rating === previousRating ? previousRank : ratedIndex;
+      rankCell.textContent = String(rank);
+      previousRating = rating;
+      previousRank = rank;
+    }
+
+    if (leaderboardCount) {
+      leaderboardCount.textContent = `Showing ${visibleRows.length} games`;
+    }
+  });
+</script>

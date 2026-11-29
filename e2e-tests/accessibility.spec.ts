@@ -35,6 +35,17 @@ test.describe('Accessibility Tests', () => {
     expect(accessibilityScanResults.violations).toEqual([]);
   });
 
+  test('leaderboard page should not have accessibility violations', async ({ page }) => {
+    await page.goto('/leaderboard');
+    await page.waitForSelector('[data-testid="leaderboard-rows"]', { timeout: 10000 });
+
+    const accessibilityScanResults = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+
+    expect(accessibilityScanResults.violations).toEqual([]);
+  });
+
   test('keyboard navigation - should be able to navigate header menu', async ({ page }) => {
     await page.goto('/');
     await page.waitForSelector('[data-testid="games-grid"]', { timeout: 10000 });
